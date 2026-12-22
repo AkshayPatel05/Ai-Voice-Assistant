@@ -1,0 +1,17 @@
+{
+  "name": "Bolo",
+  "short_name": "Bolo",
+  "description": "Speak Hindi, English, Gujarati and Hinglish. Lessons, study blocks and alarms.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2E3A8C",
+  "theme_color": "#2E3A8C",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

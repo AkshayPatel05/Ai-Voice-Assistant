@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn>=0.29
+httpx>=0.27
+pytest>=8.0
+langgraph>=0.2
+# Provides the IANA timezone database on Windows for zoneinfo (e.g. Asia/Kolkata).
+tzdata>=2024.1
+# Optional: neural voices (set TTS_PROVIDER=edge in .env). Unofficial service, see the guide.
+# edge-tts>=6.1

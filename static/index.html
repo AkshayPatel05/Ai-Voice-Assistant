@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E3A8C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bolo">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<title>Bolo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&display=swap">
+<style>
+/* Layout: one phone-sized column. Header, a scrolling view, and a bottom tab bar.
+   The tutor session and the alarm are full-screen layers above everything. */
+:root{
+  --bg:#F5F6FB; --surface:#FFFFFF; --surface-2:#ECEEF8; --ink:#141838; --ink-2:#585D82; --line:#D8DBEC;
+  --accent:#E9A400; --on-accent:#161A3C; --indigo:#2E3A8C; --on-indigo:#FFFFFF;
+  --good:#1B7F4B; --bad:#B3261E;
+  --lesson:#2E3A8C; --lesson-bg:#E4E7FA;
+  --study:#0B7A6B;  --study-bg:#DCF3EE;
+  --alarm:#9A5B00;  --alarm-bg:#FBEBC8;
+  --display:'Bricolage Grotesque','DM Sans',system-ui,sans-serif;
+  --body:'DM Sans','Noto Sans Devanagari','Noto Sans Gujarati',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0E1124; --surface:#171B38; --surface-2:#20254A; --ink:#ECEEFA; --ink-2:#9BA1C9; --line:#2B3160;
+    --accent:#F2B33D; --on-accent:#161A3C; --indigo:#8D9BFF; --on-indigo:#0E1124;
+    --good:#5FD39A; --bad:#FF8A80;
+    --lesson:#A9B4FF; --lesson-bg:#242B5E;
+    --study:#5EDCC8;  --study-bg:#123A38;
+    --alarm:#F2B33D;  --alarm-bg:#3D3010;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body.locked{overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* shell */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .in{max-width:680px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand b{font:700 1.45rem/1 var(--display);letter-spacing:-.015em}
+.brand span{color:var(--ink-2);font-size:.82rem;white-space:nowrap}
+.clock{color:var(--ink-2);font-size:.82rem;white-space:nowrap}
+main{max-width:680px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(92px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.view{display:grid;gap:14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;font-size:.72rem;font-weight:600;color:var(--ink-2);min-height:56px}
+.tab[aria-current="page"]{color:var(--indigo)}
+.tab[aria-current="page"] svg{stroke-width:2.3}
+
+/* basics */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:1.1rem;margin-bottom:10px}
+.muted{color:var(--ink-2)}
+.small{font-size:.86rem}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.btn{border:0;border-radius:12px;height:46px;padding:0 18px;font-weight:600;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.block{width:100%;height:52px;font-size:1.05rem}
+.btn.quiet{background:var(--surface-2);color:var(--ink)}
+.btn.indigo{background:var(--indigo);color:var(--on-indigo)}
+.btn.danger{background:none;color:var(--bad);border:1.5px solid var(--bad)}
+.btn.sm{height:36px;padding:0 12px;font-size:.88rem;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:.76rem;font-weight:600;background:var(--surface-2);white-space:nowrap}
+.pill.good{color:var(--good)} .pill.bad{color:var(--bad)} .pill.now{background:var(--accent);color:var(--on-accent)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ink-2)}
+.dot.on{background:var(--good)} .dot.off{background:var(--bad)}
+.eyebrow{font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+.empty{color:var(--ink-2);padding:6px 0}
+.banner{border-radius:14px;padding:12px 14px;background:var(--alarm-bg);color:var(--ink);font-size:.92rem;display:flex;gap:10px;align-items:flex-start}
+.banner a,.banner button.link{color:var(--indigo);font-weight:600;background:none;border:0;padding:0;text-decoration:underline}
+
+/* today */
+.hero{background:var(--indigo);color:var(--on-indigo);border:0;display:grid;gap:6px;padding:18px}
+.hero h1{font-size:1.55rem}
+.hero .muted{color:inherit;opacity:.8}
+.hero .next{margin-top:6px;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+@media (prefers-color-scheme:dark){.hero .next{background:rgba(14,17,36,.18)}}
+.hero .next b{font-family:var(--display);font-size:1.05rem}
+.kicon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.k-lesson{background:var(--lesson-bg);color:var(--lesson)} .k-study{background:var(--study-bg);color:var(--study)} .k-alarm{background:var(--alarm-bg);color:var(--alarm)}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit}
+.item:first-child{border-top:0}
+.item .t{font-weight:600}
+.item.dim{opacity:.55}
+
+/* plan */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:9px;height:38px;font-weight:600;font-size:.9rem;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.plan{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.plan.off{opacity:.6}
+.plan .meta{color:var(--ink-2);font-size:.88rem}
+.plan .next{font-weight:600;color:var(--indigo);font-size:.9rem}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* forms */
+.field{display:grid;gap:6px;min-width:0}
+.field>label,.lbl{font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-2)}
+select,input[type=text],input[type=time],input[type=password]{width:100%;height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;height:44px;padding:0 16px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.day{position:relative}
+.day input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.day span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);font-size:.8rem;font-weight:600;background:var(--surface)}
+.day input:checked+span{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
+.day input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.modes{display:grid;gap:8px}
+.mode{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px}
+.mode[aria-pressed="true"]{border-color:var(--indigo);box-shadow:0 0 0 1.5px var(--indigo) inset}
+.mode b{display:block}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.switch input{width:46px;height:28px;accent-color:var(--indigo)}
+input[type=range]{width:100%;accent-color:var(--indigo)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--indigo)}
+
+/* progress */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:2px}
+.tile b{font:700 1.6rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile span{color:var(--ink-2);font-size:.78rem}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:130px}
+.bar{display:grid;gap:4px;justify-items:center;align-content:end;height:100%}
+.bar i{display:block;width:100%;max-width:34px;min-height:4px;border-radius:8px 8px 4px 4px;background:var(--indigo)}
+.bar i.today{background:var(--accent)}
+.bar span{font-size:.72rem;color:var(--ink-2)}
+.bar em{font-style:normal;font-size:.7rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.hbar{height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--indigo);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}
+td.t{color:var(--ink-2);white-space:nowrap;padding-right:10px}
+
+/* sheet */
+.layer{position:fixed;inset:0;z-index:20;background:rgba(10,12,30,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:680px;max-height:94dvh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+.sheet h2{font-size:1.3rem}
+
+/* tutor session */
+#session{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column}
+.stop{padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line)}
+.stop .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.stitle{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer{position:relative;width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:.72rem;font-weight:600;font-variant-numeric:tabular-nums}
+.timer svg{position:absolute;inset:0;width:46px;height:46px;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:4}
+.timer .bg{stroke:var(--surface-2)} .timer .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+#log{flex:1;overflow-y:auto;padding:16px 0}
+#log .in{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.msg{max-width:90%;display:flex;flex-direction:column;gap:6px;min-width:0}
+.msg.user{align-self:flex-end;align-items:flex-end}.msg.bot{align-self:flex-start}
+.bubble{padding:10px 14px;border-radius:18px;font-size:1.06rem;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.user .bubble{background:var(--indigo);color:var(--on-indigo);border-bottom-right-radius:6px}
+.bot .bubble{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px}
+.note{background:var(--surface-2);border-radius:12px;padding:8px 12px;font-size:.92rem;overflow-wrap:anywhere;white-space:pre-wrap}
+.note i{display:block;font-style:normal;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-2);margin-bottom:2px}
+.replay{border:0;background:none;color:var(--indigo);font-weight:600;font-size:.82rem;padding:4px 0;min-height:32px;text-align:left}
+.sys{align-self:center;text-align:center;font-size:.9rem;color:var(--bad);max-width:92%}
+.sys button{margin-left:8px;border:1.5px solid var(--bad);background:none;color:var(--bad);border-radius:10px;padding:4px 12px;font-weight:600}
+.dock{border-top:1px solid var(--line);background:var(--bg);padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+.dock .in{max-width:680px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.status{text-align:center;color:var(--ink-2);font-size:.85rem;padding:8px 0 6px;min-height:2.1em}
+.composer{display:flex;align-items:center;gap:10px}
+.mic{flex:none;width:60px;height:60px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.mic svg{width:28px;height:28px}
+.mic[data-s="listening"]{background:var(--indigo);color:var(--on-indigo);animation:pulse 1.4s ease-out infinite}
+.mic[data-s="thinking"]{opacity:.55}
+.mic[data-s="speaking"]{background:var(--surface-2);color:var(--ink);box-shadow:0 0 0 2px var(--accent) inset}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--indigo) 45%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+.composer input{flex:1;height:48px;border-radius:24px;padding:0 16px}
+.send{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.done{display:grid;gap:12px;text-align:center;padding:24px 8px}
+.done h2{font-size:1.5rem}
+
+/* alarm overlay */
+#ring{z-index:30;background:var(--indigo);color:var(--on-indigo);align-items:center;padding:24px}
+#ring .box{width:100%;max-width:420px;display:grid;gap:18px;text-align:center}
+#ring .bell{width:96px;height:96px;margin:0 auto;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;animation:ringshake 1s ease-in-out infinite}
+#ring .bell svg{width:48px;height:48px;stroke-width:1.7}
+#ring h2{font-size:2rem}
+#ring .btn{height:56px;font-size:1.1rem}
+#ring .btn.quiet{background:rgba(255,255,255,.18);color:inherit}
+@keyframes ringshake{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg)}30%{transform:rotate(10deg)}45%{transform:rotate(-8deg)}60%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){#ring .bell,.mic[data-s="listening"]{animation:none}.timer .fg{transition:none}}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.9rem;max-width:min(92vw,440px);text-align:center}
+.login{max-width:380px;margin:18vh auto 0;display:grid;gap:12px;padding:0 16px}
+.login h1{font-size:2rem}
+.msgerr{color:var(--bad);font-size:.9rem;min-height:1.3em}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}.tiles{gap:8px}.tile b{font-size:1.35rem}}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <div class="login">
+    <h1>Bolo</h1>
+    <p class="muted">Enter the password for this app.</p>
+    <input id="pw" type="password" autocomplete="current-password" aria-label="Password">
+    <button class="btn block" id="pwGo" type="button">Open</button>
+    <p class="msgerr" id="pwErr"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top"><div class="in">
+    <div class="brand"><b>Bolo</b><span>बोलो · બોલો</span></div>
+    <span class="clock" id="clock"></span>
+  </div></header>
+  <main>
+    <section class="view" id="v-today"></section>
+    <section class="view" id="v-learn" hidden></section>
+    <section class="view" id="v-plan" hidden></section>
+    <section class="view" id="v-progress" hidden></section>
+    <section class="view" id="v-settings" hidden></section>
+  </main>
+  <nav class="tabs" aria-label="Main"><div class="in" id="tabs"></div></nav>
+</div>
+
+<div id="session" hidden>
+  <div class="stop"><div class="in">
+    <button class="btn quiet sm" id="endBtn" type="button">End</button>
+    <div class="stitle grow" id="sTitle"></div>
+    <div class="timer" aria-label="Time left">
+      <svg viewBox="0 0 46 46" aria-hidden="true"><circle class="bg" cx="23" cy="23" r="19"/><circle class="fg" id="tRing" cx="23" cy="23" r="19" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg>
+      <span id="tText">10:00</span>
+    </div>
+  </div></div>
+  <div id="log" aria-live="polite"><div class="in" id="logIn"></div></div>
+  <div class="dock"><div class="in">
+    <p class="status" id="status"></p>
+    <form class="composer" id="composer" autocomplete="off">
+      <button class="mic" id="mic" type="button" data-s="idle" aria-label="Speak"></button>
+      <input id="textIn" type="text" placeholder="or type your answer" enterkeyhint="send" aria-label="Type your answer">
+      <button class="send" type="submit" aria-label="Send" id="sendBtn"></button>
+    </form>
+  </div></div>
+</div>
+
+<div class="layer" id="sheetLayer" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+
+<div class="layer" id="ring" hidden><div class="box">
+  <div class="bell" id="bell"></div>
+  <div><p class="eyebrow" style="color:inherit;opacity:.75" id="ringCount"></p><h2 id="ringTitle"></h2></div>
+  <div class="grid2">
+    <button class="btn quiet" id="ringSnooze" type="button"></button>
+    <button class="btn" id="ringDismiss" type="button">Dismiss</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

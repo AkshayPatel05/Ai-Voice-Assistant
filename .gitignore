@@ -1,0 +1,13 @@
+# Private credentials and local development data
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+
+# Editor and operating system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
